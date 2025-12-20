@@ -1,0 +1,522 @@
+﻿<!--Views/TaskBlockControl.xaml (ОНОВЛЕНИЙ)-->
+<UserControl x:Class="TaskManager5.Views.TaskBlockControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters="clr-namespace:TaskManager5.Converters"
+             mc:Ignorable="d" 
+             Width="{Binding TaskBlock.Width}"
+             Height="{Binding TaskBlock.Height}"
+             Opacity="0">
+
+    <UserControl.Resources>
+        <converters:DeadlineToBorderBrushConverter x:Key="DeadlineToBorderBrushConverter"/>
+        <converters:StepDeadlineToBorderBrushConverter x:Key="StepDeadlineToBorderBrushConverter"/>
+        <converters:DeadlineToStringConverter x:Key="DeadlineToStringConverter"/>
+        <converters:DeadlineToVisibilityConverter x:Key="DeadlineToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <!-- Анімація появи блока -->
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                   From="0" To="1" Duration="0:0:0.3">
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
+                                   From="0.8" To="1" Duration="0:0:0.3">
+                        <DoubleAnimation.EasingFunction>
+                            <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
+                                   From="0.8" To="1" Duration="0:0:0.3">
+                        <DoubleAnimation.EasingFunction>
+                            <BackEase EasingMode="EaseOut" Amplitude="0.3"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <UserControl.RenderTransform>
+        <ScaleTransform ScaleX="1" ScaleY="1" CenterX="140" CenterY="125"/>
+    </UserControl.RenderTransform>
+
+    <Border x:Name="MainBorder"
+            Background="#DD1A1A1A"
+            BorderThickness="2"
+            CornerRadius="10">
+
+        <!-- Динамічна обводка залежно від дедлайну -->
+        <Border.BorderBrush>
+            <MultiBinding Converter="{StaticResource DeadlineToBorderBrushConverter}">
+                <Binding Path="TaskBlock.IsDeadlineClose"/>
+                <Binding Path="TaskBlock.IsDeadlineOverdue"/>
+            </MultiBinding>
+        </Border.BorderBrush>
+
+        <!-- Ефекти -->
+        <Border.Effect>
+            <DropShadowEffect Color="Black" 
+                            Direction="270" 
+                            ShadowDepth="10" 
+                            BlurRadius="20" 
+                            Opacity="0.6"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка блоку (область для перетягування) -->
+            <Border Grid.Row="0" 
+                    x:Name="HeaderBorder"
+                    Background="#40333333"
+                    BorderBrush="#30FFFFFF"
+                    BorderThickness="0,0,0,1"
+                    CornerRadius="10,10,0,0"
+                    Padding="12,10"
+                    Cursor="SizeAll"
+                    MouseLeftButtonDown="HeaderBorder_MouseLeftButtonDown"
+                    MouseMove="HeaderBorder_MouseMove"
+                    MouseLeftButtonUp="HeaderBorder_MouseLeftButtonUp">
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Заголовок (редагований) -->
+                    <TextBox Grid.Column="0"
+                            Text="{Binding TaskBlock.Title, UpdateSourceTrigger=PropertyChanged}"
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            VerticalAlignment="Center"
+                            Padding="0"
+                            Cursor="IBeam"/>
+
+                    <!-- Кнопка видалення блоку -->
+                    <Button Grid.Column="1"
+                           Content="×"
+                           Command="{Binding DeleteBlockCommand}"
+                           FontSize="20"
+                           Width="28"
+                           Height="28"
+                           Background="#30FF4444"
+                           Foreground="#CCCCCC"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                           ToolTip="Видалити блок"
+                           Margin="10,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#50FF4444"/>
+                                        <Setter Property="Foreground" Value="#FFEEEE"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Панель дедлайну -->
+            <Border Grid.Row="1"
+                    Background="#20000000"
+                    Padding="12,8"
+                    BorderBrush="#20FFFFFF"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Інформація про дедлайн -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <TextBlock Text="⏰"
+                                   FontSize="14"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding TaskBlock.Deadline, Converter={StaticResource DeadlineToStringConverter}}"
+                                   FontSize="12"
+                                   Foreground="#CCCCCC"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Кнопка встановлення дедлайну -->
+                    <Button Grid.Column="1"
+                            Content="📅"
+                            Click="SetDeadline_Click"
+                            FontSize="14"
+                            Width="28"
+                            Height="28"
+                            Background="#30555555"
+                            Foreground="#CCCCCC"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Встановити дедлайн"
+                            Margin="8,0,0,0">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#50007ACC"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <!-- Кнопка видалення дедлайну -->
+                    <Button Grid.Column="2"
+                            Content="🗑️"
+                            Click="RemoveDeadline_Click"
+                            FontSize="12"
+                            Width="28"
+                            Height="28"
+                            Background="#30FF4444"
+                            Foreground="#CCCCCC"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            ToolTip="Видалити дедлайн"
+                            Margin="4,0,0,0"
+                            Visibility="{Binding TaskBlock.Deadline, Converter={StaticResource DeadlineToVisibilityConverter}}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="6">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#50FF4444"/>
+                                        <Setter Property="Foreground" Value="#FFEEEE"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Список кроків -->
+            <ScrollViewer Grid.Row="2" 
+                         VerticalScrollBarVisibility="Auto"
+                         Padding="12,10">
+                <ItemsControl ItemsSource="{Binding TaskBlock.Steps}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,4" 
+                                   Padding="8,6"
+                                   Background="#20FFFFFF"
+                                   CornerRadius="6"
+                                   BorderThickness="2">
+
+                                <!-- Динамічна обводка кроку -->
+                                <Border.BorderBrush>
+                                    <MultiBinding Converter="{StaticResource StepDeadlineToBorderBrushConverter}">
+                                        <Binding Path="IsDeadlineClose"/>
+                                        <Binding Path="IsDeadlineOverdue"/>
+                                    </MultiBinding>
+                                </Border.BorderBrush>
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Основний контент кроку -->
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Чекбокс стилізований -->
+                                        <CheckBox Grid.Column="0"
+                                                IsChecked="{Binding IsCompleted}"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,12,0">
+                                            <CheckBox.Style>
+                                                <Style TargetType="CheckBox">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="CheckBox">
+                                                                <Border x:Name="CheckBoxBorder"
+                                                                       Width="20" Height="20"
+                                                                       Background="#30FFFFFF"
+                                                                       BorderBrush="#60FFFFFF"
+                                                                       BorderThickness="2"
+                                                                       CornerRadius="4">
+                                                                    <Path x:Name="CheckMark"
+                                                                         Data="M 2,8 L 8,14 L 18,4"
+                                                                         Stroke="#4CAF50"
+                                                                         StrokeThickness="2.5"
+                                                                         StrokeStartLineCap="Round"
+                                                                         StrokeEndLineCap="Round"
+                                                                         Visibility="Collapsed"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsChecked" Value="True">
+                                                                        <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                                                                        <Setter TargetName="CheckBoxBorder" Property="Background" Value="#404CAF50"/>
+                                                                        <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="#4CAF50"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </CheckBox.Style>
+                                        </CheckBox>
+
+                                        <!-- Опис кроку -->
+                                        <TextBox Grid.Column="1"
+                                                Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                                Foreground="White"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                VerticalAlignment="Center"
+                                                TextWrapping="Wrap"
+                                                FontSize="14">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                            <Setter Property="Foreground" Value="#999999"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+
+                                        <!-- Кнопка видалення кроку -->
+                                        <Button Grid.Column="2"
+                                               Content="×"
+                                               Command="{Binding DataContext.RemoveStepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               CommandParameter="{Binding}"
+                                               FontSize="16"
+                                               Width="22"
+                                               Height="22"
+                                               Background="#30FF4444"
+                                               Foreground="#888888"
+                                               BorderThickness="0"
+                                               Cursor="Hand"
+                                               Margin="8,0,0,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                       CornerRadius="4">
+                                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                                    VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Foreground" Value="#FF6666"/>
+                                                            <Setter Property="Background" Value="#50FF4444"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Дедлайн кроку -->
+                                    <Grid Grid.Row="1" Margin="32,4,0,0"
+                                          Visibility="{Binding Deadline, Converter={StaticResource DeadlineToVisibilityConverter}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <TextBlock Text="⏰"
+                                                       FontSize="11"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding Deadline, Converter={StaticResource DeadlineToStringConverter}}"
+                                                       FontSize="11"
+                                                       Foreground="#999999"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1"
+                                                Content="🗑️"
+                                                Click="RemoveStepDeadline_Click"
+                                                Tag="{Binding}"
+                                                FontSize="10"
+                                                Width="18"
+                                                Height="18"
+                                                Background="#30FF4444"
+                                                Foreground="#888888"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                ToolTip="Видалити дедлайн">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                       CornerRadius="3">
+                                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                                    VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Foreground" Value="#FF6666"/>
+                                                            <Setter Property="Background" Value="#50FF4444"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+
+                                <!-- Контекстне меню для кроку -->
+                                <Border.ContextMenu>
+                                    <ContextMenu Background="#2D2D30"
+                                                 BorderBrush="#007ACC"
+                                                 BorderThickness="1">
+                                        <MenuItem Header="📅 Встановити дедлайн"
+                                                  FontSize="13"
+                                                  Click="SetStepDeadline_Click"
+                                                  Tag="{Binding}"/>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Футер із кнопкою додавання кроку -->
+            <Border Grid.Row="3"
+                    Background="#30222222"
+                    BorderBrush="#30FFFFFF"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,10,10"
+                    Padding="12,10">
+                <Button Content="+ Додати крок"
+                       Command="{Binding AddStepCommand}"
+                       FontSize="13"
+                       Foreground="#BBBBBB"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       HorizontalAlignment="Left"
+                       Cursor="Hand"
+                       Padding="4,2">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Border>
+
+            <!-- Resize grip (правий нижній кут) -->
+            <Grid Grid.Row="3"
+                  Width="24"
+                  Height="24"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Bottom"
+                  Margin="0,0,4,4">
+                <Thumb x:Name="ResizeThumb"
+                       Cursor="SizeNWSE"
+                       Opacity="0.4"
+                       DragDelta="ResizeThumb_DragDelta">
+                    <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                            <Grid Background="Transparent">
+                                <Path Data="M 0,12 L 12,0 M 4,12 L 12,4 M 8,12 L 12,8"
+                                      Stroke="#999999"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </Thumb.Template>
+                    <Thumb.Style>
+                        <Style TargetType="Thumb">
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Opacity" Value="1"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Thumb.Style>
+                </Thumb>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
