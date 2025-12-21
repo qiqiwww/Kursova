@@ -1,7 +1,8 @@
-﻿// Models/TaskBlock.cs (ИСПРАВЛЕННЫЙ)
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using TaskManager5.Models;
 
@@ -62,6 +63,18 @@ namespace TaskManager5.Models
             }
         }
 
+        // Всі кроки виконані
+        public bool AreAllStepsCompleted
+        {
+            get
+            {
+                if (Steps == null || Steps.Count == 0)
+                    return false;
+
+                return Steps.All(step => step.IsCompleted);
+            }
+        }
+
         public ObservableCollection<TaskStep> Steps { get; set; }
 
         // Позиція на Canvas
@@ -112,6 +125,51 @@ namespace TaskManager5.Models
             // Дефолтні значення
             Width = 250;
             Height = 200;
+
+            // Підписуємося на зміни в колекції кроків
+            Steps.CollectionChanged += Steps_CollectionChanged;
+        }
+
+        // Метод для ініціалізації підписок після завантаження з БД
+        public void InitializeStepSubscriptions()
+        {
+            foreach (var step in Steps)
+            {
+                step.PropertyChanged += Step_PropertyChanged;
+            }
+        }
+
+        private void Steps_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            // Відписуємося від старих кроків
+            if (e.OldItems != null)
+            {
+                foreach (TaskStep step in e.OldItems)
+                {
+                    step.PropertyChanged -= Step_PropertyChanged;
+                }
+            }
+
+            // Підписуємося на нові кроки
+            if (e.NewItems != null)
+            {
+                foreach (TaskStep step in e.NewItems)
+                {
+                    step.PropertyChanged += Step_PropertyChanged;
+                }
+            }
+
+            // Оновлюємо статус виконання
+            OnPropertyChanged(nameof(AreAllStepsCompleted));
+        }
+
+        private void Step_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            // Якщо змінився статус виконання кроку - оновлюємо загальний статус
+            if (e.PropertyName == nameof(TaskStep.IsCompleted))
+            {
+                OnPropertyChanged(nameof(AreAllStepsCompleted));
+            }
         }
 
         // Публічний метод для оновлення статусу дедлайну

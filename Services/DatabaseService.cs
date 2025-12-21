@@ -1,5 +1,4 @@
-﻿// Services/DatabaseService.cs (ОНОВЛЕНИЙ ДЛЯ ДЕДЛАЙНІВ)
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Data.Sqlite;
@@ -124,7 +123,7 @@ namespace TaskManager5.Services
             return result != null ? (long?)Convert.ToInt64(result) : null;
         }
 
-        // ============ МЕТОДИ ДЛЯ WORKSPACE (БЕЗ ЗМІН) ============
+        // Методи для workspace
 
         public long SaveWorkspace(Workspace workspace, long userId)
         {
@@ -204,7 +203,7 @@ namespace TaskManager5.Services
             return workspaces;
         }
 
-        // ============ МЕТОДИ ДЛЯ TASKBLOCK (З ДЕДЛАЙНАМИ) ============
+        // Методи для taskblock
 
         public long SaveTaskBlock(long workspaceId, TaskBlock taskBlock)
         {
@@ -304,7 +303,7 @@ namespace TaskManager5.Services
             return blocks;
         }
 
-        // ============ МЕТОДИ ДЛЯ TASKSTEP (З ДЕДЛАЙНАМИ) ============
+        // Методи для taskstep
 
         public long SaveTaskStep(long taskBlockId, TaskStep step, int orderIndex)
         {

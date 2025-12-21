@@ -1,5 +1,4 @@
-﻿// Converters/DeadlineConverters.cs
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
@@ -8,18 +7,29 @@ using System.Windows.Media;
 namespace TaskManager5.Converters
 {
     /// <summary>
-    /// Конвертер для кольору обводки залежно від дедлайну
+    /// Конвертер для кольору обводки залежно від дедлайну та статусу виконання
     /// </summary>
     public class DeadlineToBorderBrushConverter : IMultiValueConverter
     {
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            if (values.Length < 2) return new SolidColorBrush(Color.FromRgb(85, 85, 85));
+            // Перевіряємо чи є третій параметр (статус виконання)
+            bool areAllStepsCompleted = values.Length >= 3 && values[2] is bool completed && completed;
+            bool isDeadlineClose = values.Length >= 1 && values[0] is bool close && close;
+            bool isDeadlineOverdue = values.Length >= 2 && values[1] is bool overdue && overdue;
 
-            bool isDeadlineClose = values[0] is bool close && close;
-            bool isDeadlineOverdue = values[1] is bool overdue && overdue;
-
-            if (isDeadlineOverdue)
+            // Пріоритет: спочатку перевіряємо чи все виконано
+            if (areAllStepsCompleted)
+            {
+                // Зелений для виконаних завдань (яскравий і помітний)
+                return new LinearGradientBrush(
+                    Color.FromRgb(76, 175, 80),   // #4CAF50
+                    Color.FromRgb(56, 142, 60),   // #388E3C
+                    new Point(0, 0),
+                    new Point(1, 1)
+                );
+            }
+            else if (isDeadlineOverdue)
             {
                 // Червоний для прострочених
                 return new LinearGradientBrush(

@@ -1,5 +1,4 @@
-﻿// Views/TaskBlockControl.xaml.cs (ИСПРАВЛЕННЫЙ)
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -42,7 +41,7 @@ namespace TaskManager5.Views
             this.Unloaded += (s, e) => _deadlineTimer?.Stop();
         }
 
-        // Оновлення статусу дедлайнів (ИСПРАВЛЕНО)
+        // Оновлення статусу дедлайнів
         private void RefreshDeadlineStatus()
         {
             if (DataContext is TaskBlockViewModel vm)

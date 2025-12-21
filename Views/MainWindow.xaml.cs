@@ -1,5 +1,4 @@
-﻿// Views/MainWindow.xaml.cs (ОНОВЛЕНИЙ)
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using TaskManager5.Services;
@@ -83,7 +82,7 @@ namespace TaskManager5
             }
         }
 
-        // Вихід з облікового запису
+        // Вихід з облікового запису 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show(
@@ -97,6 +96,9 @@ namespace TaskManager5
                 // Очищаємо сесію
                 UserSession.CurrentUserId = 0;
                 UserSession.CurrentUsername = null;
+
+                // Очищаємо збережені облікові дані при виході
+                CredentialsManager.ClearCredentials();
 
                 // Відкриваємо вікно входу
                 var loginWindow = new Views.LoginWindow();

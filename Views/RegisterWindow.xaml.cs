@@ -1,5 +1,4 @@
-﻿// Views/RegisterWindow.xaml.cs
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using TaskManager5.Services;

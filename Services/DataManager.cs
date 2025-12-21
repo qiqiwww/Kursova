@@ -1,5 +1,4 @@
-﻿// Services/DataManager.cs (ОНОВЛЕНИЙ)
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -53,6 +52,9 @@ namespace TaskManager5.Services
                         step.PropertyChanged += (s, e) => OnTaskStepChanged(step, e);
                     }
 
+                    // ВАЖЛИВО: Ініціалізуємо підписки на кроки для відстеження виконання
+                    block.InitializeStepSubscriptions();
+
                     workspace.TaskBlocks.Add(block);
                     SubscribeToTaskBlock(workspace, block);
                 }
@@ -105,6 +107,9 @@ namespace TaskManager5.Services
                     _taskStepIds[step] = stepId;
                     step.PropertyChanged += (s, e) => OnTaskStepChanged(step, e);
                 }
+
+                // Ініціалізуємо підписки
+                taskBlock.InitializeStepSubscriptions();
             }
         }
 
@@ -165,7 +170,7 @@ namespace TaskManager5.Services
         private void OnTaskBlocksCollectionChanged(Workspace workspace, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             // Нові блоки додані - це обробляється через AddTaskBlock у WorkspaceViewModel
-            // Віддалені блоки - обробляються через RemoveTaskBlock
+            // Видалені блоки - обробляються через RemoveTaskBlock
         }
 
         private void OnStepsCollectionChanged(TaskBlock taskBlock, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -173,7 +178,7 @@ namespace TaskManager5.Services
             if (!_taskBlockIds.TryGetValue(taskBlock, out long blockId))
                 return;
 
-            // Новые шаги
+            // Нові кроки
             if (e.NewItems != null)
             {
                 foreach (TaskStep step in e.NewItems)

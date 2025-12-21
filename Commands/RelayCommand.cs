@@ -4,7 +4,7 @@ using System.Windows.Input;
 namespace TaskManager5.Commands
 {
     /// <summary>
-    /// Базовая реализация ICommand для MVVM
+    /// Стандартна реалізація ICommand для MVVM
     /// </summary>
     public class RelayCommand : ICommand
     {

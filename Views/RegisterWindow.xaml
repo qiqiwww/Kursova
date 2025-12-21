@@ -1,5 +1,4 @@
-﻿<!--Views/RegisterWindow.xaml-->
-<Window x:Class="TaskManager5.Views.RegisterWindow"
+﻿<Window x:Class="TaskManager5.Views.RegisterWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Реєстрація - Task Manager" 

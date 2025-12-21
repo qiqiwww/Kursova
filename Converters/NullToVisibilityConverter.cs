@@ -6,7 +6,7 @@ using System.Windows.Data;
 namespace TaskManager5.Converters
 {
     /// <summary>
-    /// Конвертер для проверки на null
+    /// Конвертер для перевірки на null
     /// </summary>
     public class NullToVisibilityConverter : IValueConverter
     {

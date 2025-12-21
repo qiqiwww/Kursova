@@ -1,5 +1,4 @@
-﻿<!--Views/MainWindow.xaml (ОНОВЛЕНИЙ) - додано кнопку виходу-->
-<Window x:Class="TaskManager5.MainWindow"
+﻿<Window x:Class="TaskManager5.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:TaskManager5.ViewModels"

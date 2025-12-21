@@ -51,7 +51,7 @@
 
                     <ContextMenu.Resources>
 
-                        <!-- MenuItem без icon-gutter -->
+                        <!-- MenuItem -->
                         <Style TargetType="MenuItem">
                             <Setter Property="Foreground" Value="#CCCCCC"/>
                             <Setter Property="Background" Value="Transparent"/>
