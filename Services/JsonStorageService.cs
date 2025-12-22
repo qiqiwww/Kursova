@@ -35,7 +35,7 @@ namespace TaskManager5.Services
             };
         }
 
-        #region Робота з користувачами
+        // Робота з користувачами
 
         private List<UserData> LoadUsers()
         {
@@ -92,9 +92,9 @@ namespace TaskManager5.Services
             return user?.Id;
         }
 
-        #endregion
+        
 
-        #region Робота з Workspace
+        // Робота з Workspace
 
         private string GetUserDataFile(long userId)
         {
@@ -186,9 +186,9 @@ namespace TaskManager5.Services
             return result;
         }
 
-        #endregion
+        
 
-        #region Робота з TaskBlock
+        // Робота з TaskBlock
 
         public long SaveTaskBlock(long workspaceId, TaskBlock taskBlock, long userId)
         {
@@ -196,7 +196,7 @@ namespace TaskManager5.Services
             var workspace = userData.Workspaces.FirstOrDefault(w => w.Id == workspaceId);
 
             if (workspace == null)
-                throw new InvalidOperationException("Workspace not found");
+                throw new InvalidOperationException("Workspace не знайдено");
 
             long newId = workspace.TaskBlocks.Count > 0 ? workspace.TaskBlocks.Max(tb => tb.Id) + 1 : 1;
 
@@ -279,9 +279,9 @@ namespace TaskManager5.Services
             return result;
         }
 
-        #endregion
+        
 
-        #region Робота з TaskStep
+        // Робота з TaskStep
 
         public long SaveTaskStep(long taskBlockId, TaskStep step, int orderIndex, long userId)
         {
@@ -309,7 +309,7 @@ namespace TaskManager5.Services
                 }
             }
 
-            throw new InvalidOperationException("TaskBlock not found");
+            throw new InvalidOperationException("TaskBlock не знайдено");
         }
 
         public void UpdateTaskStep(long stepId, TaskStep step, long userId)
@@ -378,10 +378,10 @@ namespace TaskManager5.Services
             return new List<(TaskStep, long)>();
         }
 
-        #endregion
+        
     }
 
-    #region Класи даних для серіалізації
+    // Класи даних для серіалізації
 
     public class UserData
     {
@@ -426,5 +426,4 @@ namespace TaskManager5.Services
         public DateTime? Deadline { get; set; }
     }
 
-    #endregion
 }

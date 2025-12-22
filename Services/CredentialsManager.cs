@@ -40,7 +40,7 @@ namespace TaskManager5.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Ошибка сохранения учетных данных: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Помилка збереження облікових даних: {ex.Message}");
             }
         }
 
@@ -74,7 +74,7 @@ namespace TaskManager5.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Ошибка загрузки учетных данных: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Помилка завантаження облікових даних: {ex.Message}");
             }
 
             return null;
@@ -94,7 +94,7 @@ namespace TaskManager5.Services
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Ошибка удаления учетных данных: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Помилка видалення облікових даних: {ex.Message}");
             }
         }
 
