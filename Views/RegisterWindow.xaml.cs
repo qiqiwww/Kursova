@@ -43,7 +43,13 @@ namespace TaskManager5.Views
 
             if (username.Length < 3)
             {
-                ShowError("Логін повинен містити мінімум 3 символи");
+                ShowError("Логін має містити мінімум 3 символи");
+                return;
+            }
+
+            if (username.Length > 24)
+            {
+                ShowError("Логін має містити не більше 24 символів");
                 return;
             }
 
@@ -55,7 +61,13 @@ namespace TaskManager5.Views
 
             if (password.Length < 6)
             {
-                ShowError("Пароль повинен містити мінімум 6 символів");
+                ShowError("Пароль має містити мінімум 6 символів");
+                return;
+            }
+
+            if (password.Length > 24)
+            {
+                ShowError("Пароль має містити не більше 24 символів");
                 return;
             }
 

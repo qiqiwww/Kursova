@@ -1,20 +1,19 @@
 ﻿using System;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Data.Sqlite;
 
 namespace TaskManager5.Services
 {
     /// <summary>
-    /// Сервіс для роботи з користувачами
+    /// Сервіс для роботи з користувачами (використовує JSON)
     /// </summary>
     public class UserService
     {
-        private readonly DatabaseService _db;
+        private readonly JsonStorageService _storage;
 
         public UserService()
         {
-            _db = new DatabaseService();
+            _storage = new JsonStorageService();
         }
 
         /// <summary>
@@ -31,10 +30,10 @@ namespace TaskManager5.Services
             // Хешування пароля
             string passwordHash = HashPassword(password);
 
-            // Збереження у БД
+            // Збереження у JSON
             try
             {
-                _db.CreateUser(username, passwordHash);
+                _storage.CreateUser(username, passwordHash);
                 return (true, null);
             }
             catch (Exception ex)
@@ -49,7 +48,7 @@ namespace TaskManager5.Services
         public long? AuthenticateUser(string username, string password)
         {
             string passwordHash = HashPassword(password);
-            return _db.ValidateUser(username, passwordHash);
+            return _storage.ValidateUser(username, passwordHash);
         }
 
         /// <summary>
@@ -57,7 +56,7 @@ namespace TaskManager5.Services
         /// </summary>
         private bool UserExists(string username)
         {
-            return _db.UserExists(username);
+            return _storage.UserExists(username);
         }
 
         /// <summary>
