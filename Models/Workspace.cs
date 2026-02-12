@@ -37,7 +37,7 @@ namespace TaskManager5.Models
         public Workspace()
         {
             TaskBlocks = new ObservableCollection<TaskBlock>();
-            Name = "Новая вкладка";
+            Name = "Нова вкладка";
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

@@ -48,7 +48,7 @@ namespace TaskManager5.ViewModels
 
         public MainViewModel()
         {
-            // ВАЖЛИВО: Передаємо UserId з поточної сесії
+            // Передаємо UserId з поточної сесії
             _dataManager = new DataManager(UserSession.CurrentUserId);
             Workspaces = new ObservableCollection<WorkspaceViewModel>();
 

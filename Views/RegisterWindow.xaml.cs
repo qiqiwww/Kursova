@@ -47,9 +47,9 @@ namespace TaskManager5.Views
                 return;
             }
 
-            if (username.Length > 24)
+            if (username.Length > 16)
             {
-                ShowError("Логін має містити не більше 24 символів");
+                ShowError("Логін має містити не більше 16 символів");
                 return;
             }
 
